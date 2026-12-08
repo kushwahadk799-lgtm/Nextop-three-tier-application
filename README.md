@@ -1,2 +1,2 @@
 # Nextop-three-tier-application
-make the 3 tier architecture with the help of ci/cd pipeline in which paas  
+End-to-End Three-Tier Application Deployment using Azure YAML Pipelines, Terraform, PostgreSQL, Python and Node.js. 
