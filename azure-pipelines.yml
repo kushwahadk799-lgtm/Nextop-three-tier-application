@@ -56,14 +56,13 @@ stages:
         displayName: "Create All Azure Resources"
 
         steps:
-          - task: PowerShell@2
+          - task: AzureCLI@2
+            displayName: "Create Resource Group"
             inputs:
               targetType: 'inline'
               script: |
-                displayName: "Create Resource Group"
-                            inputs:
-                              azureSubscription: 'sc-github-nextops'
-                              scriptType: pscore
-                              scriptLocation: inlineScript
-                              inlineScript: |
-                                Write-Host "Starting Resource Group creation..."
+                  azureSubscription: 'sc-github-nextops'
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    Write-Host "Starting Resource Group creation..."
