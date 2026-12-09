@@ -1,20 +1,45 @@
-# Starter pipeline
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
-
 trigger:
-- none
+  - main
 
 pool:
   name: netflix-pool
 
-steps:
-- task: PowerShell@2
-  inputs:
-    targetType: 'inline'
-    script: |
-      az group create --name rg-nanna --location indonesia-central
-       az vm create --resource-group rg-nanna --name vm-nanna --image Ubuntu2204 --size Standard_B2als_v2 --admin-username azureuser --generate-ssh-keys --public-ip-sku Standard
-            az vm open-port --resource-group rg-nanna --name vm-nanna --port 80
-  
+variables:
+  LOCATION: indonesiacentral
+
+  RESOURCE_GROUP: rg-nextops-dashboard
+
+  VNET_NAME: vnet-nextops
+
+  VNET_PREFIX: 10.20.0.0/16
+
+  FRONT_SUBNET: snet-frontend
+  FRONT_PREFIX: 10.20.1.0/24
+
+  BACK_SUBNET: snet-backend
+  BACK_PREFIX: 10.20.2.0/24
+
+  DB_SUBNET: snet-database
+  DB_PREFIX: 10.20.3.0/24
+
+  FRONT_NSG: nsg-nextops-frontend
+  BACK_NSG: nsg-nextops-backend
+
+  FRONT_VM: vm-nextops-frontend
+  BACK_VM: vm-nextops-backend
+
+  FRONT_PIP: pip-nextops-frontend
+  BACK_PIP: pip-nextops-backend
+
+  VM_SIZE: Standard_B2as_v2
+  ADMIN_USER: azureuser
+
+  PG_SERVER: pg-nextops-dk-2026
+  PG_DATABASE: nextops
+  PG_ADMIN_USER: nextopsadmin
+  PG_SKU: Standard_B1ms
+  PG_VERSION: '18'
+  PG_STORAGE: '32'
+
+  PG_DNS_ZONE: nextops.private.postgres.database.azure.com
+  PG_DNS_LINK: link-nextops-vnet
