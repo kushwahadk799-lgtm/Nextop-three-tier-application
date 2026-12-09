@@ -1,3 +1,4 @@
+
 trigger:
   - main
 
@@ -43,3 +44,26 @@ variables:
 
   PG_DNS_ZONE: nextops.private.postgres.database.azure.com
   PG_DNS_LINK: link-nextops-vnet
+
+stages:
+
+  - stage: Infrastructure
+    displayName: "NextOps Complete Infrastructure"
+
+    jobs:
+
+      - job: CreateAzureResources
+        displayName: "Create All Azure Resources"
+
+        steps:
+          - task: PowerShell@2
+            inputs:
+              targetType: 'inline'
+              script: |
+                displayName: "Create Resource Group"
+                            inputs:
+                              azureSubscription: 'sc-github-nextops'
+                              scriptType: pscore
+                              scriptLocation: inlineScript
+                              inlineScript: |
+                                Write-Host "Starting Resource Group creation..."
