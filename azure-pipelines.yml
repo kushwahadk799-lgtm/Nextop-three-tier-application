@@ -56,13 +56,12 @@ stages:
         displayName: "Create All Azure Resources"
 
         steps:
-          - task: AzureCLI@2
-            displayName: "Create Resource Group"
-            inputs:
-              targetType: 'inline'
-              script: |
-                  azureSubscription: 'sc-github-nextops'
-                  scriptType: pscore
-                  scriptLocation: inlineScript
-                  inlineScript: |
-                    Write-Host "Starting Resource Group creation..."
+        - task: PowerShell@2
+          inputs:
+            targetType: 'inline'
+            script: |
+              create a resource group rg-nextops-dashboard at location: indonesiacentral 
+              azure subscription: Azure subscription 1
+              service connection: sc-github-nextops
+        
+          
