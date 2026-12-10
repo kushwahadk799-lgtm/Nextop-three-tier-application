@@ -33,13 +33,13 @@ stages:
               
               Write-Host "Resource Group creation completed!"
         - task: AzureCLI@3
+          displayName: "Step 2 - Create VNet"
           inputs:
             connectionType: 'azureRM'
             azureSubscription: 'Nextops-serviceprinciple'
             scriptType: 'ps'
             scriptLocation: 'inlineScript'
             inlineScript: |
-              displayName: "Step 2 - Create VNet"
                 inputs:
                   azureSubscription: "Nextops-serviceprinciple"
                   scriptType: "pscore"
