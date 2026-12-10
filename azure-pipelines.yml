@@ -14,40 +14,31 @@ stages:
         displayName: "Create All Azure Resources"
 
         steps:
-        - task: AzureCLI@3
+
+        # Step 1 - Resource Group
+        - task: AzureCLI@2
+          displayName: "Step 1 - Create Resource Group"
           inputs:
-            connectionType: 'azureRM'
-            azureSubscription: 'Nextops-serviceprinciple'
-            scriptType: 'ps'
-            scriptLocation: 'inlineScript'
+            azureSubscription: "Nextops-serviceprinciple"
+            scriptType: "ps"
+            scriptLocation: "inlineScript"
             inlineScript: |
-              # Step 1: Create Azure Resource Group
-              
-              $ResourceGroup = "rg-nextops-11"
-              $Location = "indonesiacentral"
-              
               az group create `
-                --name $ResourceGroup `
-                --location $Location `
+                --name rg-nextops-11 `
+                --location indonesiacentral `
                 --output table
-              
-              Write-Host "Resource Group creation completed!"
-        - task: AzureCLI@3
+
+        # Step 2 - Virtual Network
+        - task: AzureCLI@2
           displayName: "Step 2 - Create VNet"
           inputs:
-            connectionType: 'azureRM'
-            azureSubscription: 'Nextops-serviceprinciple'
-            scriptType: 'ps'
-            scriptLocation: 'inlineScript'
+            azureSubscription: "Nextops-serviceprinciple"
+            scriptType: "ps"
+            scriptLocation: "inlineScript"
             inlineScript: |
-                inputs:
-                  azureSubscription: "Nextops-serviceprinciple"
-                  scriptType: "pscore"
-                  scriptLocation: "inlineScript"
-                  inlineScript: |
-                    az network vnet create `
-                      --resource-group rg-nextops-11 `
-                      --name vnet-nextops `
-                      --location indonesiacentral `
-                      --address-prefixes 10.20.0.0/16 `
-                      --output table                
+              az network vnet create `
+                --resource-group rg-nextops-11 `
+                --name vnet-nextops `
+                --location indonesiacentral `
+                --address-prefixes 10.20.0.0/16 `
+                --output table
