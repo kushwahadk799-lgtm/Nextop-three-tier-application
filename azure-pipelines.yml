@@ -51,7 +51,7 @@ stages:
             scriptType: 'ps'
             scriptLocation: 'inlineScript'
             inlineScript: |
-              az network subnet create
+              az network vnet subnet create
                 --resource-group rg-nextops-11
                 --vnet-name vnet-nextops
                 --name snet-database --address-prefixes  10.20.1.0/24
