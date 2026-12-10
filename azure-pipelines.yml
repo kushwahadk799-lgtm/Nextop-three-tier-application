@@ -51,13 +51,9 @@ stages:
             scriptType: 'ps'
             scriptLocation: 'inlineScript'
             inlineScript: |
-              az network vnet subnet create
-                --resource-group rg-nextops-11
-                --vnet-name vnet-nextops
-                --name snet-database --address-prefixes  10.20.1.0/24
-                --name snet-backend --address-prefixes  10.20.2.0/24
-                --name snet-frontend --address-prefixes  10.20.3.0/24
-                --output table
+                az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-database --address-prefixes 10.20.3.0/24 --output table
+                az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-backend --address-prefixes 10.20.2.0/24 --output table
+                az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-frontend --address-prefixes 10.20.1.0/24 --output table
                 
               
               
