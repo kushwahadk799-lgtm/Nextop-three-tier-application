@@ -43,7 +43,7 @@ stages:
                 --address-prefixes 10.20.0.0/16 `
                 --output table
         
-        - task: AzureCLI@3
+        - task: AzureCLI@2
           displayName: "Step 3 - Create subnet"
           inputs:
             connectionType: 'azureRM'
@@ -52,12 +52,13 @@ stages:
             scriptLocation: 'inlineScript'
             inlineScript: |
               az network subnet create
-              --resource-group rg-nextops-11
-              --name database subnet
-              --name backend subnet
-              --name frontend subnet
-              --location indonesiacentral
-              --address-prefixes  10.20.0.1
-              --address-prefixes  10.20.0.2
-              --address-prefixes  10.20.0.3
-              --output table
+                --resource-group rg-nextops-11
+                --vnet-name vnet-nextops
+                --name snet-database --address-prefixes  10.20.1.0/24
+                --name snet-backend --address-prefixes  10.20.2.0/24
+                --name snet-frontend --address-prefixes  10.20.3.0/24
+                --output table
+                
+              
+              
+              
