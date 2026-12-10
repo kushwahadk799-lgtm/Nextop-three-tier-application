@@ -1,49 +1,7 @@
-
 trigger:
   - main
 
-pool:
-  name: netflix-pool
-
-variables:
-  LOCATION: indonesiacentral
-
-  RESOURCE_GROUP: rg-nextops-dashboard
-
-  VNET_NAME: vnet-nextops
-
-  VNET_PREFIX: 10.20.0.0/16
-
-  FRONT_SUBNET: snet-frontend
-  FRONT_PREFIX: 10.20.1.0/24
-
-  BACK_SUBNET: snet-backend
-  BACK_PREFIX: 10.20.2.0/24
-
-  DB_SUBNET: snet-database
-  DB_PREFIX: 10.20.3.0/24
-
-  FRONT_NSG: nsg-nextops-frontend
-  BACK_NSG: nsg-nextops-backend
-
-  FRONT_VM: vm-nextops-frontend
-  BACK_VM: vm-nextops-backend
-
-  FRONT_PIP: pip-nextops-frontend
-  BACK_PIP: pip-nextops-backend
-
-  VM_SIZE: Standard_B2as_v2
-  ADMIN_USER: azureuser
-
-  PG_SERVER: pg-nextops-dk-2026
-  PG_DATABASE: nextops
-  PG_ADMIN_USER: nextopsadmin
-  PG_SKU: Standard_B1ms
-  PG_VERSION: '18'
-  PG_STORAGE: '32'
-
-  PG_DNS_ZONE: nextops.private.postgres.database.azure.com
-  PG_DNS_LINK: link-nextops-vnet
+pool: netflix-pool
 
 stages:
 
@@ -56,12 +14,22 @@ stages:
         displayName: "Create All Azure Resources"
 
         steps:
-        - task: AzureCLI@2
+        - task: AzureCLI@3
           inputs:
-            targetType: 'inline'
-            script: |
-              create a resource group rg-nextops-dashboard at location: indonesiacentral 
-              azure subscription: Azure subscription 1
-              service connection: sc-github-nextops
-        
-          
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              # Step 1: Create Azure Resource Group
+              
+              $ResourceGroup = "rg-nextops-11"
+              $Location = "indonesiacentral"
+              
+              az group create `
+                --name $ResourceGroup `
+                --location $Location `
+                --output table
+              
+              Write-Host "Resource Group creation completed!"
+                  
