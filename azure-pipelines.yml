@@ -42,3 +42,4 @@ stages:
                 --location indonesiacentral `
                 --address-prefixes 10.20.0.0/16 `
                 --output table
+                
