@@ -42,4 +42,22 @@ stages:
                 --location indonesiacentral `
                 --address-prefixes 10.20.0.0/16 `
                 --output table
-                
+        
+        - task: AzureCLI@3
+          displayName: "Step 3 - Create subnet"
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              az network subnet create
+              --resource-group rg-nextops-11
+              --name database subnet
+              --name backend subnet
+              --name frontend subnet
+              --location indonesiacentral
+              --address-prefixes  10.20.0.1
+              --address-prefixes  10.20.0.2
+              --address-prefixes  10.20.0.3
+              --output table
