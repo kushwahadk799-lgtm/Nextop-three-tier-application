@@ -16,45 +16,6 @@ stages:
         steps:
 
         # Step 1 - Resource Group
-        - task: AzureCLI@2
-          displayName: "Step 1 - Create Resource Group"
-          inputs:
-            azureSubscription: "Nextops-serviceprinciple"
-            scriptType: "ps"
-            scriptLocation: "inlineScript"
-            inlineScript: |
-              az group create `
-                --name rg-nextops-11 `
-                --location indonesiacentral `
-                --output table
-
-        # Step 2 - Virtual Network
-        - task: AzureCLI@2
-          displayName: "Step 2 - Create VNet"
-          inputs:
-            azureSubscription: "Nextops-serviceprinciple"
-            scriptType: "ps"
-            scriptLocation: "inlineScript"
-            inlineScript: |
-              az network vnet create `
-                --resource-group rg-nextops-11 `
-                --name vnet-nextops `
-                --location indonesiacentral `
-                --address-prefixes 10.20.0.0/16 `
-                --output table
-        
-        - task: AzureCLI@2
-          displayName: "Step 3 - Create subnet"
-          inputs:
-            connectionType: 'azureRM'
-            azureSubscription: 'Nextops-serviceprinciple'
-            scriptType: 'ps'
-            scriptLocation: 'inlineScript'
-            inlineScript: |
-                az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-database --address-prefixes 10.20.3.0/24 --output table
-                az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-backend --address-prefixes 10.20.2.0/24 --output table
-                az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-frontend --address-prefixes 10.20.1.0/24 --output table
-                
         - task: AzureCLI@3
           inputs:
             connectionType: 'azureRM'
@@ -62,10 +23,141 @@ stages:
             scriptType: 'ps'
             scriptLocation: 'inlineScript'
             inlineScript: |
-              az network nsg create --resource-group rg-nextops-11 --name nsg-frontend --location indonesiacentral
+              if (az resource group exists --name rg-nextops-11) -eq "true" ) {
+              write-host "rg-nextops-11 already exists - skipping
+              }
+              else
+              {
+              az resource group create --name rg-nextops-11 --location indonesiacentral 
+              }
+        # Step 2 - Virtual Network
+        - task: AzureCLI@3
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              if (az network vnet show --resource-group rg-nextops-11 --name vnet-nextops --query name -o tsv 2>$null) {
+                        Write-Host "VNet Already Exists - Skipping"
+                    }
+                    else {
+                        az network vnet create --resource-group rg-nextops-11 --name vnet-nextops --location indonesiacentral --address-prefixes 10.20.0.0/16 --output table
+                    }
+        # Step 3 - subnet create
+        - task: AzureCLI@3
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              # Database Subnet
+                    if (az network vnet subnet show -g rg-nextops-11 --vnet-name vnet-nextops -n snet-database --query name -o tsv 2>$null) {
+                        Write-Host "Database Subnet Already Exists - Skipping"
+                    }
+                    else {
+                        az network vnet subnet create -g rg-nextops-11 --vnet-name vnet-nextops -n snet-database --address-prefixes 10.20.3.0/24
+                    }
               
-              az network nsg create --resource-group rg-nextops-11 --name nsg-backend --location indonesiacentral
+                    # Backend Subnet
+                    if (az network vnet subnet show -g rg-nextops-11 --vnet-name vnet-nextops -n snet-backend --query name -o tsv 2>$null) {
+                        Write-Host "Backend Subnet Already Exists - Skipping"
+                    }
+                    else {
+                        az network vnet subnet create -g rg-nextops-11 --vnet-name vnet-nextops -n snet-backend --address-prefixes 10.20.2.0/24
+                    }
               
-              az network nsg create --resource-group rg-nextops-11 --name nsg-database --location indonesiacentral
+                    # Frontend Subnet
+                    if (az network vnet subnet show -g rg-nextops-11 --vnet-name vnet-nextops -n snet-frontend --query name -o tsv 2>$null) {
+                        Write-Host "Frontend Subnet Already Exists - Skipping"
+                    }
+                    else {
+                        az network vnet subnet create -g rg-nextops-11 --vnet-name vnet-nextops -n snet-frontend --address-prefixes 10.20.1.0/24
+                    }
+        # Step 4 - nsg create
+        - task: AzureCLI@3
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              # Frontend NSG
+                    if (az network nsg show -g rg-nextops-11 -n nsg-frontend --query name -o tsv 2>$null) {
+                        Write-Host "Frontend NSG Exists - Skipping"
+                    }
+                    else {
+                        az network nsg create -g rg-nextops-11 -n nsg-frontend -l indonesiacentral
+                    }
               
+                    # Backend NSG
+                    if (az network nsg show -g rg-nextops-11 -n nsg-backend --query name -o tsv 2>$null) {
+                        Write-Host "Backend NSG Exists - Skipping"
+                    }
+                    else {
+                        az network nsg create -g rg-nextops-11 -n nsg-backend -l indonesiacentral
+                    }
               
+                    # Database NSG
+                    if (az network nsg show -g rg-nextops-11 -n nsg-database --query name -o tsv 2>$null) {
+                        Write-Host "Database NSG Exists - Skipping"
+                    }
+                    else {
+                        az network nsg create -g rg-nextops-11 -n nsg-database -l indonesiacentral
+                    }
+              
+        # Step 5 - nsg security rules 
+        - task: AzureCLI@3
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              # Frontend HTTP Rule
+                    if (az network nsg rule show -g rg-nextops-11 --nsg-name nsg-frontend -n Allow-HTTP --query name -o tsv 2>$null) {
+                        Write-Host "HTTP Rule Exists - Skipping"
+                    }
+                    else {
+                        az network nsg rule create -g rg-nextops-11 --nsg-name nsg-frontend -n Allow-HTTP --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes Internet --source-port-ranges "*" --destination-address-prefixes "*" --destination-port-ranges 80
+                    }
+              
+                    # Frontend HTTPS Rule
+                    if (az network nsg rule show -g rg-nextops-11 --nsg-name nsg-frontend -n Allow-HTTPS --query name -o tsv 2>$null) {
+                        Write-Host "HTTPS Rule Exists - Skipping"
+                    }
+                    else {
+                        az network nsg rule create -g rg-nextops-11 --nsg-name nsg-frontend -n Allow-HTTPS --priority 110 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes Internet --source-port-ranges "*" --destination-address-prefixes "*" --destination-port-ranges 443
+                    }
+              
+                    # Backend Application Rule
+                    if (az network nsg rule show -g rg-nextops-11 --nsg-name nsg-backend -n Allow-Backend --query name -o tsv 2>$null) {
+                        Write-Host "Backend Rule Exists - Skipping"
+                    }
+                    else {
+                        az network nsg rule create -g rg-nextops-11 --nsg-name nsg-backend -n Allow-Backend --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes 10.20.1.0/24 --source-port-ranges "*" --destination-address-prefixes "*" --destination-port-ranges 8000
+                    }
+              
+                    # Database PostgreSQL Rule
+                    if (az network nsg rule show -g rg-nextops-11 --nsg-name nsg-database -n Allow-PostgreSQL --query name -o tsv 2>$null) {
+                        Write-Host "PostgreSQL Rule Exists - Skipping"
+                    }
+                    else {
+                        az network nsg rule create -g rg-nextops-11 --nsg-name nsg-database -n Allow-PostgreSQL --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes 10.20.2.0/24 --source-port-ranges "*" --destination-address-prefixes "*" --destination-port-ranges 5432
+                    }
+
+        # Step 6 - Associate NSG with Subnets
+        - task: AzureCLI@3
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              az network vnet subnet update -g rg-nextops-11 --vnet-name vnet-nextops -n snet-frontend --network-security-group nsg-frontend
+              
+                            az network vnet subnet update -g rg-nextops-11 --vnet-name vnet-nextops -n snet-backend --network-security-group nsg-backend
+              
+                            az network vnet subnet update -g rg-nextops-11 --vnet-name vnet-nextops -n snet-database --network-security-group nsg-database
+
