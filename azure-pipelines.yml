@@ -32,4 +32,22 @@ stages:
                 --output table
               
               Write-Host "Resource Group creation completed!"
-                  
+        - task: AzureCLI@3
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              displayName: "Step 2 - Create VNet"
+                inputs:
+                  azureSubscription: "Nextops-serviceprinciple"
+                  scriptType: "pscore"
+                  scriptLocation: "inlineScript"
+                  inlineScript: |
+                    az network vnet create `
+                      --resource-group rg-nextops-11 `
+                      --name vnet-nextops `
+                      --location indonesiacentral `
+                      --address-prefixes 10.20.0.0/16 `
+                      --output table                
