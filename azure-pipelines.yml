@@ -55,6 +55,17 @@ stages:
                 az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-backend --address-prefixes 10.20.2.0/24 --output table
                 az network vnet subnet create --resource-group rg-nextops-11 --vnet-name vnet-nextops --name snet-frontend --address-prefixes 10.20.1.0/24 --output table
                 
+        - task: AzureCLI@3
+          inputs:
+            connectionType: 'azureRM'
+            azureSubscription: 'Nextops-serviceprinciple'
+            scriptType: 'ps'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              az network nsg create --resource-group rg-nextops-11 --name nsg-frontend --location indonesiacentral
               
+              az network nsg create --resource-group rg-nextops-11 --name nsg-backend --location indonesiacentral
+              
+              az network nsg create --resource-group rg-nextops-11 --name nsg-database --location indonesiacentral
               
               
